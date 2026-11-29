@@ -89,20 +89,164 @@ Illustrative scores (not a real run of this repo):
 
 ---
 
-## Cross-encoder vs embedding model
+## Why not only `text-embedding-3-small`? Why not `gpt-4o-mini` for re-rank?
 
-| Feature | OpenAI `text-embedding-3-small` | MiniLM cross-encoder |
-|---------|----------------------------------|----------------------|
-| Purpose | Generate embeddings | Rank query–document pairs |
-| Input | Text alone | Query **+** document together |
-| Output | Vector | Relevance score (logit) |
-| Used for | Initial semantic retrieval (Chroma / FAISS) | Second-stage re-ranking |
-| Encodes independently? | Yes | No — joint |
+In this project the three OpenAI / local pieces have **different jobs**. Re-rank is not “use a smarter embedding” and not “ask the chat model who wins.”
 
-- **Embedding model** → finds *potentially* relevant docs  
-- **Cross-encoder** → decides which of those are *more* relevant  
+### Roles in `RE_RANK_PROJECT`
 
-They **complement** each other. Do **not** replace embeddings with the cross-encoder.
+| Piece | Job here |
+|-------|----------|
+| `text-embedding-3-small` | Turn text into vectors for **first-stage** search (Chroma semantic neighbors) |
+| Hybrid (`0.7` semantic + `0.3` keyword) | Build a **shortlist** (recall — don’t miss good docs) |
+| `cross-encoder/ms-marco-MiniLM-L-6-v2` | **Second pass**: score each `(query, doc)` pair → keep top 2–3 |
+| `gpt-4o-mini` (chat) | **Generate the answer** from the winners only — not used to score candidates |
+
+### Why embeddings alone are not enough for re-rank
+
+`text-embedding-3-small` embeds the **query alone** and each **doc alone**, then you compare vectors (distance / similarity).
+
+| Strength | Limit for “who enters the prompt?” |
+|----------|-------------------------------------|
+| Fast to search many docs | Does **not** read query and doc **together** |
+| Great for recall / first filter | “Nearby in vector space” ≠ “this passage answers this question” |
+| Cheap at index + query time | Hybrid shortlist can still keep weak / near-miss docs |
+
+So: keep embeddings for **finding candidates**. Use a cross-encoder to **order those candidates** more carefully.
+
+### Why not ask `gpt-4o-mini` to re-rank?
+
+You *could* prompt the chat model: “Score each doc 0–100 for relevance.” That works as a demo, but it fights the energy-aware goal:
+
+| Using `gpt-4o-mini` as re-ranker | Using local MiniLM cross-encoder |
+|----------------------------------|----------------------------------|
+| Extra **chat API calls** every question (one per candidate or one fat judge prompt) | **No** chat calls for scoring |
+| Tokens + $ + latency on every re-rank | Small local model (~22M params), CPU/GPU |
+| General chat model — not trained only for passage ranking | Trained for **MS MARCO** relevance ranking |
+| Easy to overspend before the real answer call | Cheap precision pass → leaner answer prompt |
+
+**Energy angle:** don’t burn a chat LLM just to sort five candidates. Save `gpt-4o-mini` for the **answer**. Score the shortlist with a **specialist local ranker**.
+
+### Three-way snapshot
+
+| | `text-embedding-3-small` | Cross-encoder MiniLM | `gpt-4o-mini` |
+|--|--------------------------|----------------------|---------------|
+| **Best at** | First-stage semantic retrieval | Pairwise relevance ranking | Writing the final answer |
+| **Sees query + doc together?** | No (separate vectors) | **Yes** | Yes (if you paste both), but expensive |
+| **In this repo for re-rank?** | No — used upstream in hybrid | **Yes** (`reranker.py`) | No — answer generation only |
+
+**One-liner:** embeddings find the pool; cross-encoder picks the winners; chat model answers — don’t make the chat model do the sorting job.
+
+---
+
+## What happens inside MiniLM? (how it picks the winner)
+
+Audience question this answers: *“What is happening inside the encoder that lets it decide which document is more relevant?”*
+
+This is **not** “why MiniLM vs GPT-4” — that is the section above. Here: the **mechanism** behind `model.predict(pairs)` in [`reranker.py`](./reranker.py).
+
+**Source (condensed):** [shared ChatGPT notes](https://chatgpt.com/s/t_6b0c331bb3d48191b58f34613396b97b)
+
+### Learned relevance, not hand rules
+
+MiniLM does **not** rank with a formula like “same keywords → high score” or “high cosine → high score.”
+
+It is a **neural network** trained on **query + passage** examples where humans (or MARCO labels) marked relevant vs not relevant. The score is **learned** from data — not cosine similarity computed at inference time.
+
+Example patterns it can learn:
+
+- *“reduce energy consumption”* and *“minimize power usage”* → similar **intent**
+- A passage about **limiting LLM context** can rank high for *“reduce energy in RAG”* even when wording differs
+
+### Step 1 — Query and doc become one input
+
+Example:
+
+- **Query:** How can I reduce energy consumption in RAG?
+- **Doc:** Reducing retrieved chunks and limiting context sent to the LLM lowers inference cost.
+
+Both strings are **tokenized** and stitched into **one sequence** (BERT-style):
+
+```text
+[CLS]  How can I reduce energy consumption in RAG  [SEP]  Reducing ... LLM ...  [SEP]
+```
+
+Real input uses token IDs + positions + segment ids. Words above are illustrative.
+
+**vs embedding model:** query and doc were encoded **separately**. Here they sit in the **same Transformer input**, so the model can relate tokens across query and doc.
+
+### Step 2 — Self-attention links query tokens to doc tokens
+
+Six **MiniLM** Transformer layers run **self-attention** on that joint sequence.
+
+Each token can “look at” other tokens in the combined string. So a query token like *consumption* can attend to doc tokens like *reducing*, *chunks*, *context*, *inference* — and learn they support the same question even without exact word overlap.
+
+Conceptually (inside the Transformer — **not** your search query):
+
+```text
+Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) V
+```
+
+- **Q, K, V** = learned vectors from tokens (query/key/value projections)
+- **d_k** = key dimension
+
+Because query and doc share one sequence, attention runs **across both** (joint self-attention, not a separate “cross-attention module” in the textbook sense).
+
+Each of the **6 layers** refines representations so deeper layers can capture harder query–passage relationships.
+
+### Step 3 — One relevance score per pair
+
+After the last layer, a small **scoring head** (classifier) outputs **one scalar** per `(query, doc)` pair — the **relevance logit** you see in `reranker.py`.
+
+Conceptually:
+
+```text
+Score(query, doc) = f_θ( combined encoding of query + doc )
+```
+
+- **θ** = trained weights (MS MARCO passage ranking, etc.)
+- **No** separate query vector + doc vector + cosine at scoring time — **direct pair score**
+
+### Step 4 — How training taught it to mean “relevant”
+
+During training, many `(query, passage, label)` tuples are shown. Simplified:
+
+| Query | Passage | Label |
+|-------|---------|-------|
+| Reduce energy consumption in RAG | Reduce context sent to the LLM | Relevant |
+| Reduce energy consumption in RAG | History of data-centre construction | Not relevant |
+| Reduce energy consumption in RAG | Use smaller models for inference | Relevant |
+
+Loop (simplified): forward pass → predicted score → loss vs label → backprop → update **θ**. After enough MS MARCO-style examples, the model statistically maps token interactions to **ranking**, not memorized keywords.
+
+### Step 5 — What your code does with the score
+
+Same as the minimal example below:
+
+1. Build `pairs = [(query, doc), ...]` for each hybrid candidate  
+2. `scores = model.predict(pairs)` — one score per pair, independently  
+3. Sort descending → keep top **k** (this repo: **3**)  
+4. Only those texts go to **`gpt-4o-mini`** for the answer  
+
+**Scores are for ordering**, not calibrated probabilities. `8.6` vs `4.2` does not mean “80% vs 40% relevant” — only **higher = better** among candidates.
+
+### Mechanism in one flow
+
+```text
+Query + document
+      ↓
+Tokenize → single [CLS] query [SEP] doc [SEP] sequence
+      ↓
+6 × Transformer (self-attention on joint sequence)
+      ↓
+Scoring head → one relevance logit
+      ↓
+Sort candidates → top-k into answer prompt
+```
+
+### One-line answer for the audience
+
+**MiniLM-L-6-v2** is a supervised cross-encoder: it **concatenates** query and document, uses Transformer **self-attention** to model token-level interactions, then a trained **scoring head** predicts relevance. You **sort** by that score — joint encoding + learned relevance + ranking, not cosine on separate embeddings.
 
 ---
 
