@@ -45,12 +45,60 @@ Hybrid search builds a **candidate shortlist** (meaning + keywords). That pool c
 | Name | Meaning |
 |------|---------|
 | `cross-encoder` | Jointly processes a query and a document |
-| `ms-marco` | Trained on Microsoft **MS MARCO** passage ranking |
+| `ms-marco` | Trained on Microsoft **MS MARCO** passage ranking (see below) |
 | `MiniLM` | Compact distilled Transformer |
 | `L-6` | Six Transformer layers |
 | `v2` | Version 2 |
 
 One job: **“How relevant is this document to the user’s question?”**
+
+---
+
+## What is MS MARCO?
+
+**MS MARCO** = **M**icro**S**oft **MA**chine **R**eading **CO**mprehension.
+
+It is a **large public dataset from Microsoft** used to train and evaluate systems that answer real search questions and **rank text passages by relevance**.
+
+| Fact | Plain meaning |
+|------|----------------|
+| **Who made it** | Microsoft Research (Bing search data, anonymized) |
+| **What the letters mean** | Machine Reading Comprehension — originally built for reading a passage and answering a question |
+| **Where questions come from** | Real user search queries (not toy exam questions) |
+| **Where passages come from** | Real web documents / search results |
+| **Labels** | Humans marked which passages can help answer the query |
+| **Size (passage ranking)** | On the order of **millions** of passages and a large set of query–passage training pairs |
+
+### Why it shows up in our model name
+
+The Hugging Face model `cross-encoder/ms-marco-MiniLM-L-6-v2` was **fine-tuned on the MS MARCO passage-ranking task**.
+
+That task looks a lot like **re-rank in RAG**:
+
+```text
+Given: a user query + a list of candidate passages
+Goal:  put the passages that actually answer the query at the top
+```
+
+Classic MS MARCO **re-ranking** setup (research / leaderboard):
+
+1. A cheap first search (often **BM25**) returns ~**1000** candidate passages.  
+2. A smarter model **re-orders** them by relevance.  
+3. Quality is measured with ranking metrics such as **MRR** (Mean Reciprocal Rank) — “how high is the first good passage?”
+
+So when we say “trained on MS MARCO,” we mean: this MiniLM learned from **many real query → relevant / not-relevant passage** examples, not from writing chat answers.
+
+### What MS MARCO is *not*
+
+| Not this | Because |
+|----------|---------|
+| A chat / LLM product | It is a **dataset + benchmark**, not GPT |
+| Cosine similarity | Training data for a **learned** ranker |
+| Our Kubernetes / Python knowledge files | Those are *our* RAG docs; MS MARCO was used earlier when **this Hugging Face checkpoint** was trained |
+
+**One line:** MS MARCO is Microsoft’s big “real search questions + labeled passages” dataset — the reason this MiniLM knows how to **score relevance** for re-rank.
+
+**Links:** [MS MARCO site](https://microsoft.github.io/msmarco/) · [Passage ranking overview (Microsoft)](https://github.com/microsoft/MSMARCO-Passage-Ranking)
 
 ---
 
@@ -136,6 +184,42 @@ You *could* prompt the chat model: “Score each doc 0–100 for relevance.” T
 | **In this repo for re-rank?** | No — used upstream in hybrid | **Yes** (`reranker.py`) | No — answer generation only |
 
 **One-liner:** embeddings find the pool; cross-encoder picks the winners; chat model answers — don’t make the chat model do the sorting job.
+
+---
+
+## Can I skip FAISS (or Chroma) and only use re-rank?
+
+**Yes — with a small set of docs, the cross-encoder alone can pick the winner.**  
+You do not *need* FAISS (or hybrid search) for the job “which file is most relevant to this question?”
+
+For each question:
+
+```text
+for every file:
+    score = CrossEncoder(query, file_text)
+pick the highest score → send that file to the chat LLM
+```
+
+That is the same MiniLM step as [`reranker.py`](./reranker.py). On **a handful of files** it works fine: score **all** of them, keep the best.
+
+**Why a first-stage index still exists**
+
+A cross-encoder looks at **query + document together**, **once per candidate**. Cost grows with **how many docs you score**.
+
+| | First pass (FAISS / Chroma / hybrid) | Cross-encoder (re-rank) |
+|--|--------------------------------------|-------------------------|
+| What it does | Fast “nearby vectors” (or keyword mix) | Careful “does this answer the question?” |
+| Cost | Cheap even with many docs | Expensive if you run it on **everything** |
+| Typical use | Narrow a large library → a shortlist | Score that **shortlist** only |
+
+So:
+
+- **Tiny lab (a few files):** re-rank-only is enough. An index is for teaching the **two-stage** pattern, not because four files require FAISS.
+- **Real corpus:** FAISS / Chroma / hybrid **finds** a pool; re-rank **chooses**. Running MiniLM on every document does not scale.
+
+Two-stage FAISS example in this chapter: [`../FAISS_RE_RANK_PROJECT/rag.py`](../FAISS_RE_RANK_PROJECT/rag.py) — FAISS keeps **2** of **4**, MiniLM keeps **1**.
+
+**One line:** Re-rank can do the ranking job by itself when *n* is small. FAISS (or any first-stage search) exists so you don’t MiniLM-score the whole library every time.
 
 ---
 
@@ -320,4 +404,4 @@ First run downloads the MiniLM weights once into the Hugging Face cache.
 
 ## Interview one-liner
 
-**Cross-encoder re-rank** = second pass that jointly scores `(query, document)` pairs over a hybrid shortlist so only the best few chunks enter the answer prompt — better precision, fewer tokens, without chat-LLM scoring calls.
+**Cross-encoder re-rank** = jointly score `(query, document)` pairs and keep the best. On a small set you can score **every** file. On a large set you first **shortlist** (FAISS / Chroma / hybrid), then re-rank — better precision, fewer tokens in the prompt, without chat-LLM scoring calls.
