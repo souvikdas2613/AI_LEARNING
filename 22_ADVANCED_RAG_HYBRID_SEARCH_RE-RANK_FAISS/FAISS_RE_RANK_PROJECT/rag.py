@@ -15,7 +15,6 @@ EMBEDDING_MODEL = "text-embedding-3-small"
 CHAT_MODEL = os.getenv("OPENAI_MODEL") or os.getenv("MODEL_NAME")
 CROSS_ENCODER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 SHORTLIST_K = 4
-RERANK_K = 2
 
 client = OpenAI()
 reranker = CrossEncoder(CROSS_ENCODER_MODEL)
@@ -39,7 +38,7 @@ def create_embedding(content):
     return embedding1
 
 
-def rerank(query, candidates, top_k=RERANK_K):
+def rerank(query, candidates, top_k):
     """Score each (query, doc) pair; keep top_k by relevance logit."""
     if not candidates:
         return []
