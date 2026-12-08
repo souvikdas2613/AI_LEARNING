@@ -1,0 +1,11 @@
+
+Weather forecasting uses scientific methods
+to predict future atmospheric conditions.
+
+Meteorologists analyse temperature, humidity,
+atmospheric pressure, wind speed, and precipitation.
+
+Weather forecasts help people prepare for
+storms, rainfall, extreme temperatures,
+and other environmental conditions.
+

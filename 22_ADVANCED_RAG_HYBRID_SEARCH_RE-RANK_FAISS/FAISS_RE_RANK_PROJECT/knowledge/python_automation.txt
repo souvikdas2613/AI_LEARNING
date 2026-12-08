@@ -1,0 +1,10 @@
+
+Python is commonly used for automation tasks.
+
+It can automate repetitive operations such as
+file handling, report generation, system monitoring,
+and data processing.
+
+Python provides libraries such as os, subprocess,
+and shutil for interacting with operating systems.
+

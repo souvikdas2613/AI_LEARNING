@@ -1,0 +1,9 @@
+Deep Learning in production and research.
+
+Deep Learning is widely used in image recognition,
+speech recognition, natural language processing,
+and autonomous systems.
+
+These applications rely on trained models deployed at scale,
+not on definitional summaries of how Deep Learning relates
+to other branches of artificial intelligence.
