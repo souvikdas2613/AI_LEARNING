@@ -14,9 +14,8 @@ load_dotenv(override=True)
 EMBEDDING_MODEL = "text-embedding-3-small"
 CHAT_MODEL = os.getenv("OPENAI_MODEL") or os.getenv("MODEL_NAME")
 CROSS_ENCODER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-# 4 knowledge files → FAISS keeps 2 → cross-encoder keeps the best 1 for the prompt
-SHORTLIST_K = 2
-RERANK_K = 1
+SHORTLIST_K = 4
+RERANK_K = 2
 
 client = OpenAI()
 reranker = CrossEncoder(CROSS_ENCODER_MODEL)
@@ -69,61 +68,84 @@ def build_faiss_index(documents):
 
 documents = load_documents()
 index, filenames = build_faiss_index(documents)
-print(f"\n\nFAISS index ready: {index.ntotal} vectors, dim={index.d}")
 
-print("\n\n" + "=" * 40)
-print("  My AI Assistant (FAISS + re-rank)")
-print("=" * 40 + "\n")
 
-while True:
-    user_input = input("\nYou : ")
-    if user_input.lower() in {"quit", "exit"}:
-        print("\nAI  : Goodbye! Have a great day.")
-        break
+if __name__ == "__main__":
+    print("\nTotal documentss you have in Knowledge Base:" + str(len(documents)) + "\n")
+    print(f"\nFAISS index ready: {index.ntotal} vectors, dim={index.d}\n")
 
-    question_embedding = create_embedding(user_input)
-    query = np.array([question_embedding], dtype="float32")
-    k = min(SHORTLIST_K, index.ntotal)
-    distances, indices = index.search(query, k=k)
+    while True:
+        user_input = input("\nYou: ")
 
-    candidates = []
-    print("\n1) FAISS shortlist (L2 — lower is closer):")
-    for rank, row in enumerate(indices[0]):
-        name = filenames[row]
-        l2 = float(distances[0][rank])
-        print(f"Rank {rank + 1}: {name}  (L2 distance: {l2:.4f})")
-        candidates.append({
-            "text": documents[name],
-            "source": name,
-            "l2_distance": l2,
-        })
+        if user_input.lower() in {"quit", "exit"}:
+            print("\nAI: Goodbye!")
+            break
 
-    print(f"\n2) Cross-encoder re-rank → keep top {RERANK_K}...")
-    winners = rerank(user_input, candidates, top_k=RERANK_K)
+        question_embedding = create_embedding(user_input)
+        query_vector = np.array([question_embedding], dtype="float32")
 
-    print("\n3) Winners after re-rank (go into the prompt):")
-    for item in winners:
-        print(f"- {item['source']}  rerank={item['rerank_score']:.3f}")
+        k = min(SHORTLIST_K, index.ntotal)
+        distances, indices = index.search(query_vector, k)
 
-    RAG_DOC_CONTENT = "\n\n".join(item["text"] for item in winners)
-    prompt = (
-        "Use ONLY the Context below to answer.\n"
-        "If the user typed a topic or keyword (not a full question), briefly explain what it is using the Context.\n"
-        "If the Context truly has nothing relevant, say 'I don't know.'\n\n"
-        f"RAG_Context: {RAG_DOC_CONTENT}\n\n"
-        f"USER_INPUT: {user_input}"
-    )
+        candidates = []
 
-    print(f"\n\nAI_ASSISTANT_PROMPT: {prompt}")
+        print("\n" + "=" * 55)
+        print("FAISS RETRIEVAL RESULTS")
+        print("=" * 55)
 
-    response = client.chat.completions.create(
-        model=CHAT_MODEL,
-        messages=[
-            {
-                "role": "user",
-                "content": prompt,
-            }
-        ],
-    )
+        for rank, row in enumerate(indices[0]):
+            name = filenames[row]
+            l2 = float(distances[0][rank])
 
-    print("\nAI :", response.choices[0].message.content)
+            print(f"Rank {rank + 1}: {name} | L2 distance: {l2:.4f}")
+
+            candidates.append({
+                "text": documents[name],
+                "source": name,
+                "l2_distance": l2,
+            })
+
+        faiss_winner = candidates[0]
+
+        print("\nAPPROACH A: FAISS ONLY")
+        print(f"Selected document: {faiss_winner['source']}")
+
+        reranked_all = rerank(user_input, candidates, top_k=len(candidates))
+        rerank_winner = reranked_all[0]
+
+        print("\nAPPROACH B: FAISS + CROSS-ENCODER")
+        for rank, item in enumerate(reranked_all, start=1):
+            print(
+                f"Rank {rank}: {item['source']} "
+                f"| Relevance score: {item['rerank_score']:.4f}"
+            )
+        print(f"\nSelected document: {rerank_winner['source']}")
+
+        print("\n" + "-" * 55)
+        if faiss_winner["source"] != rerank_winner["source"]:
+            print("RESULT: RANKING CHANGED!")
+            print(f"FAISS selected: {faiss_winner['source']}")
+            print(f"Cross-Encoder selected: {rerank_winner['source']}")
+        else:
+            print("RESULT: BOTH APPROACHES SELECTED THE SAME DOCUMENT.")
+        print("-" * 55)
+
+        RAG_DOC_CONTENT = rerank_winner["text"]
+
+        prompt = (
+            "Use ONLY the Context below to answer.\n"
+            "If the context is not relevant, say 'I don't know.'\n\n"
+            f"RAG_Context: {RAG_DOC_CONTENT}\n"
+            f"USER_INPUT: {user_input}"
+        )
+
+        print("\nActual User Input:\n")
+        print(prompt)
+        print("\n")
+
+        response = client.chat.completions.create(
+            model=CHAT_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+        )
+
+        print("\nAI:", response.choices[0].message.content)

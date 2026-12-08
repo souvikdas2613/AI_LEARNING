@@ -1,0 +1,11 @@
+
+SQL stands for Structured Query Language.
+
+It is used to communicate with relational databases.
+
+SQL supports operations such as SELECT, INSERT,
+UPDATE, and DELETE.
+
+Database administrators use SQL to retrieve,
+manage, and manipulate structured data.
+

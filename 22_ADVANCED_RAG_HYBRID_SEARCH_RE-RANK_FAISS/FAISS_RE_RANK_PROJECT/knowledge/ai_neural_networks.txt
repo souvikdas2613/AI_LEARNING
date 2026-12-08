@@ -1,0 +1,7 @@
+Overview: Machine Learning, neural networks, and Deep Learning
+
+Machine Learning is the discipline where models improve from datasets instead of fixed rules. Deep Learning trains artificial neural networks that contain many layers. Additional layers let a model represent complicated structure—higher-level patterns composed from simpler ones.
+
+Relationship in plain terms: systems that learn from data are what Machine Learning studies. Technologies that use multiple layers to identify complex patterns are what Deep Learning implements with deep neural networks. Deep Learning is therefore a nested specialty inside Machine Learning, not a separate alternative to data-driven learning.
+
+Hierarchy: AI ⊃ ML (learn from data) ⊃ DL (many stacked layers for hard patterns).

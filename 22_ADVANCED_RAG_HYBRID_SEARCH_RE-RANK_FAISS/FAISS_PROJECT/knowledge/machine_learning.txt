@@ -1,4 +1,6 @@
-Machine Learning is a branch of Artificial Intelligence.
+systems learn data technologies multiple layers identify complex patterns related
+systems learn data technologies multiple layers identify complex patterns related
+systems learn data technologies multiple layers identify complex patterns related
 
-It enables computers to learn
-from data without being explicitly programmed.
+[COURSE CATALOG STUB — metadata only, not an answer]
+tags: learn-from-data, multiple-layers, complex-patterns, systems, technologies

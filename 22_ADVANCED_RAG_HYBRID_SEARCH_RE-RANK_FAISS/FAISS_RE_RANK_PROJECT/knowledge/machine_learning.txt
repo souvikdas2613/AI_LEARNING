@@ -1,4 +1,7 @@
-Machine Learning is a branch of Artificial Intelligence.
+Machine Learning is a branch of Artificial Intelligence focused on systems that learn from data.
 
-It enables computers to learn
-from data without being explicitly programmed.
+Organizations deploy systems that learn from data when hand-written rules are too brittle or too costly to maintain. The learning process uses examples to estimate patterns: which emails are spam, which customers might churn, which transactions look fraudulent.
+
+This guide covers classical Machine Learning: gathering datasets, training models such as regression or gradient boosting, evaluating metrics, and shipping predictions. It explains what it means for software systems to improve from data rather than from long lists of explicit instructions.
+
+Topics that rely on technologies with multiple stacked layers to identify complex patterns in images, audio, or text belong to Deep Learning and neural networks. Those layered approaches are documented in ai_neural_networks.txt; this page stays with models that learn from data without building deep neural stacks.
