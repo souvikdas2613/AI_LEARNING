@@ -29,8 +29,13 @@
 ├── 02_COMPUTER_VISION_FUNDAMENTALS/
 │   ├── README.md
 │   ├── image_basics.py
+<<<<<<< HEAD
 │   ├── image_classification.py
 │   └── object_detection.py
+=======
+│   ├── image_classification.ipynb
+│   └── object_detection.ipynb
+>>>>>>> 5509689 (new)
 │
 ├── 03_VISION_LANGUAGE_MODELS/
 │   ├── README.md

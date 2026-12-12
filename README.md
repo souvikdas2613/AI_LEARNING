@@ -34,6 +34,7 @@ If you are new to AI and feel lost in big words, this journey is for you.
 - go beyond basic RAG — **FAISS**, hybrid search, and **re-ranking** for stronger retrieval
 - estimate **LLM API carbon footprint** — tokens → **CO₂e** with **SAEF** (SOMA AI emission factors)
 - **AI Observability & LLMOps** — logs, metrics, traces; operating LLM apps beyond the demo
+- **Multimodal AI & vision-language models** — images (and later docs, charts, video) with LLMs; start with **26.1** theory
 
 These notes are written in plain language, with step-by-step explanations, so beginners can follow along without fear.  
 If **Souvik** can learn it this way, you can too.
@@ -69,6 +70,7 @@ If **Souvik** can learn it this way, you can too.
 | 22 | [`22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS`](22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS/) | Advanced RAG — FAISS, hybrid search, re-rank (start [`README.md`](22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS/README.md)) |
 | 24 | [`24_SOMA_AI_CARBON_FOOTPRINT`](24_SOMA_AI_CARBON_FOOTPRINT/) | SAEF — estimate CO₂e from LLM API tokens (start [`README.md`](24_SOMA_AI_CARBON_FOOTPRINT/README.md)) |
 | 25 | [`25_AI_Observability_and_LLMOps`](25_AI_Observability_and_LLMOps/) | Observability + LLMOps — start [`README.md`](25_AI_Observability_and_LLMOps/README.md) |
+| 26 | [`26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/) | Multimodal / vision-language — **26.1** [`theory.md`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/01_MULTIMODAL_AI_FUNDAMENTALS/theory.md) · **26.2** [`theory.md`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/02_COMPUTER_VISION_FUNDAMENTALS/theory.md) |
 
 ### Topic 1 highlight
 
@@ -230,6 +232,14 @@ If **Souvik** can learn it this way, you can too.
 - **25.3:** [`3_langfuse_setup_with_podman.md`](25_AI_Observability_and_LLMOps/3_langfuse_setup_with_podman.md) — Langfuse for RAG + Podman self-host (single part-3 note)  
 - **25.4 app:** [`4_NAIVE_RAG_OBSERVABILITY_PROJECT/`](25_AI_Observability_and_LLMOps/4_NAIVE_RAG_OBSERVABILITY_PROJECT/) — topic-12 RAG copy; Langfuse instrumentation next  
 - Builds on: [`12_…/MULTI_DOCS_FULL_REAL_RAG_EXAMPLE/rag.py`](12_RAG_Retrieval_Augmented_Generation/MULTI_DOCS_FULL_REAL_RAG_EXAMPLE/rag.py) · [`24_…/LLM_Model_Evaluation_Carbon_Footprint/`](24_SOMA_AI_CARBON_FOOTPRINT/LLM_Model_Evaluation_Carbon_Footprint/) · RAGAS · MCP agent loop
+
+### Topic 26 highlight
+
+- **26.1:** [`01_MULTIMODAL_AI_FUNDAMENTALS/theory.md`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/01_MULTIMODAL_AI_FUNDAMENTALS/theory.md) — modalities, fusion, vision-language models, limits  
+- **26.2:** [`02_COMPUTER_VISION_FUNDAMENTALS/theory.md`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/02_COMPUTER_VISION_FUNDAMENTALS/theory.md) — theory; [`image_basics`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/02_COMPUTER_VISION_FUNDAMENTALS/image_basics.md) → [`image_classification.ipynb`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/02_COMPUTER_VISION_FUNDAMENTALS/image_classification.ipynb) (Colab) → [`object_detection.ipynb`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/02_COMPUTER_VISION_FUNDAMENTALS/object_detection.ipynb) (Colab)  
+- **26.3:** [`vlm_architecture.md`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/03_VISION_LANGUAGE_MODELS/vlm_architecture.md) — VLM theory; [`image_input_pipeline.md`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/03_VISION_LANGUAGE_MODELS/image_input_pipeline.md) → [`image_input_pipeline.py`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/03_VISION_LANGUAGE_MODELS/image_input_pipeline.py) → [`visual_question_answering.py`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/03_VISION_LANGUAGE_MODELS/visual_question_answering.py)  
+- Later parts: [`Coming_UP_Next.txt`](Coming_UP_Next.txt)  
+- Builds on: [`3_LLMs_and_TOKENS/what_is_an_llm.md`](3_LLMs_and_TOKENS/what_is_an_llm.md) — you already use text LLMs; this chapter adds non-text inputs
 
 ### Extra notes
 
