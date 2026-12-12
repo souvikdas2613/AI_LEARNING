@@ -106,6 +106,7 @@ Loads text files from `knowledge/`, embeds them with `text-embedding-3-small`, a
 | 18 | [Example output](#18-example-output-with-debug-prints) |
 | 19 | [Explain the output](#19-explain-the-output) |
 | 20 | [Deeper dives — your questions](#20-deeper-dives--questions-and-answers) |
+| 20.2 | [`update_current_generation` (lines 98–107)](#202-what-does-langfuseupdate_current_generation-do-lines-98107) |
 
 ---
 
@@ -955,6 +956,78 @@ They are **app logic** or **non-chat** work. You add detail with **`update_curre
 **One line:** **Span = any pipeline step. Generation = the LLM completion step Langfuse treats specially (model + tokens + output).** In [`rag.py`](./rag.py), that is only `generate_answer`.
 
 See also [§14.5 Functions and SDK pieces](#145-functions-and-sdk-pieces).
+
+### 20.2 What does `langfuse.update_current_generation(...)` do? (lines 98–107)
+
+This block runs **inside** `generate_answer`, **after** OpenAI returns. It does **not** call the model again — it **enriches** the Langfuse **generation** observation that `@observe(name="generate-answer", as_type="generation")` already opened for this function call.
+
+```python
+answer = response.choices[0].message.content
+usage = response.usage
+langfuse.update_current_generation(
+    model=CHAT_MODEL,
+    input={"prompt": prompt},
+    output=answer,
+    usage_details={
+        "input_tokens": usage.prompt_tokens,
+        "output_tokens": usage.completion_tokens,
+        "total_tokens": usage.total_tokens,
+    },
+)
+```
+
+#### Why “current” generation?
+
+When Python enters `generate_answer`, the `@observe` decorator starts a **generation** observation and makes it **current** for this thread/call stack.  
+`update_current_generation(...)` means: *attach these fields to **that** observation* — the same node named **`generate-answer`** under **`naive-rag-query`** in the UI.
+
+If you called `update_current_span` here instead, you would be updating the wrong observation type (and Langfuse would not treat token/model fields as a proper LLM generation row).
+
+#### Line by line
+
+| Argument | What you pass | Why it matters in Langfuse |
+|----------|---------------|----------------------------|
+| `model=CHAT_MODEL` | e.g. `gpt-4o-mini` from `.env` (`MODEL_NAME`) | Shows which **chat** model produced the answer; needed for cost dashboards and filtering by model. |
+| `input={"prompt": prompt}` | The full RAG string (instructions + `RAG_Context` + `USER_INPUT`) | **Input** panel / preview in the UI — proves what the model actually read (not the filename on disk). |
+| `output=answer` | `response.choices[0].message.content` | **Output** / completion text — what the user sees as `AI : ...`. |
+| `usage_details` | Token counts from `response.usage` | Langfuse uses these for **token** columns and optional **cost** estimates. |
+
+#### Where `usage` comes from
+
+OpenAI’s chat response includes a **`usage`** object on the same `response` as the text:
+
+| Key in `usage_details` | OpenAI field | Meaning |
+|------------------------|--------------|---------|
+| `input_tokens` | `usage.prompt_tokens` | Tokens in the **prompt** (your long RAG context counts here). |
+| `output_tokens` | `usage.completion_tokens` | Tokens in the **model’s reply**. |
+| `total_tokens` | `usage.total_tokens` | Sum (what providers often bill on). |
+
+Those numbers are **from OpenAI’s meter**, not calculated by Langfuse. Langfuse only **stores** them on the trace.
+
+#### What `@observe` already captured vs this call
+
+`@observe` on the function can record that `generate_answer` ran, timing, and default arguments. Without `update_current_generation`, the UI might show a thin generation node — missing explicit **model**, structured **input/output**, and **tokens**.
+
+This call is the **hand-off**: “Here is exactly what we sent, what we got back, and how many tokens it cost.”
+
+#### Order matters
+
+1. `client.chat.completions.create(...)` — real API call.  
+2. Read `answer` and `usage` from `response`.  
+3. `update_current_generation(...)` — push metadata to Langfuse.  
+4. `return answer` — main loop prints `AI :`.
+
+If you `return` before `update_current_generation`, Langfuse may still get a partial generation (decorator on exit), but **without** your token counts and explicit prompt/answer fields unless the SDK inferred them.
+
+#### Same pattern elsewhere in this file
+
+| Function | Update API | Type |
+|----------|------------|------|
+| `embed_user_question` | `langfuse.update_current_span(metadata=...)` | span |
+| `retrieve_best_document` | `langfuse.update_current_span(output=...)` | span |
+| `generate_answer` | `langfuse.update_current_generation(...)` | **generation** |
+
+**One line:** **`update_current_generation` = fill in the Langfuse LLM card for this chat call (model, prompt, answer, tokens) on the observation `@observe` already created.**
 
 ---
 

@@ -1,0 +1,68 @@
+
+1. 26 – Multimodal AI & Vision-Language Models
+   
+   Expand from text-based AI into image, document, audio and video understanding.
+2. 27 – LLM Inference & Model Serving
+   
+   Learn how models actually serve requests, generate tokens and scale.
+3. 28 – AI Security & Red Teaming
+   
+   Learn to identify, reproduce and mitigate AI-specific vulnerabilities.
+4. 29 – Advanced Voice & Real-Time AI
+   
+   Speech-to-speech, streaming audio, latency and real-time interactions.
+5. 30 – AI for SRE & Infrastructure Automation
+   
+   Intelligent troubleshooting, incident analysis and controlled remediation.
+
+
+
+
+26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/
+│
+├── README.md
+│
+├── 01_MULTIMODAL_AI_FUNDAMENTALS/
+│   ├── README.md
+│   └── theory.md
+│
+├── 02_COMPUTER_VISION_FUNDAMENTALS/
+│   ├── README.md
+│   ├── image_basics.py
+│   ├── image_classification.py
+│   └── object_detection.py
+│
+├── 03_VISION_LANGUAGE_MODELS/
+│   ├── README.md
+│   ├── vlm_architecture.md
+│   ├── image_encoder.py
+│   └── visual_question_answering.py
+│
+├── 04_IMAGE_UNDERSTANDING/
+│   ├── README.md
+│   └── image_analyzer.py
+│
+├── 05_DOCUMENT_INTELLIGENCE/
+│   ├── README.md
+│   └── document_analyzer.py
+│
+├── 06_CHART_AND_GRAPH_UNDERSTANDING/
+│   ├── README.md
+│   └── chart_analyzer.py
+│
+├── 07_VIDEO_UNDERSTANDING/
+│   ├── README.md
+│   ├── frame_extraction.py
+│   └── video_analyzer.py
+│
+├── 08_VISUAL_INTELLIGENCE_STUDIO/
+│   ├── README.md
+│   ├── app.py
+│   ├── requirements.txt
+│   └── src/
+│
+├── sample_data/
+├── screenshots/
+└── docs/
+    ├── architecture.md
+    └── troubleshooting.md
