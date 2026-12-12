@@ -32,6 +32,7 @@ If you are new to AI and feel lost in big words, this journey is for you.
 - run an **MCP agent loop** — state + planner + tools until `FINISH` (multi-step, not one-shot)
 - learn **memory engineering** — what AI should remember across sessions (not just this prompt)
 - go beyond basic RAG — **FAISS**, hybrid search, and **re-ranking** for stronger retrieval
+- estimate **LLM API carbon footprint** — tokens → **CO₂e** with **SAEF** (SOMA AI emission factors)
 
 These notes are written in plain language, with step-by-step explanations, so beginners can follow along without fear.  
 If **Souvik** can learn it this way, you can too.
@@ -65,6 +66,7 @@ If **Souvik** can learn it this way, you can too.
 | 20 | [`20_MCP_AGENT_LOOP`](20_MCP_AGENT_LOOP/) | Looping MCP agent — state + planner + `FINISH` (start [`README.md`](20_MCP_AGENT_LOOP/README.md)) |
 | 21 | [`21_MEMORY_ENGINEERING`](21_MEMORY_ENGINEERING/) | Memory — intro · [`PROJECT_1`](21_MEMORY_ENGINEERING/PROJECT_1/1_semantic_memory_lab.md) · [`PROJECT_2`](21_MEMORY_ENGINEERING/PROJECT_2/2_mcp_agent_semantic_memory.md) · [`PROJECT_3`](21_MEMORY_ENGINEERING/PROJECT_3/3_memory_extraction_agent.md) |
 | 22 | [`22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS`](22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS/) | Advanced RAG — FAISS, hybrid search, re-rank (start [`README.md`](22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS/README.md)) |
+| 24 | [`24_SOMA_AI_CARBON_FOOTPRINT`](24_SOMA_AI_CARBON_FOOTPRINT/) | SAEF — estimate CO₂e from LLM API tokens (start [`README.md`](24_SOMA_AI_CARBON_FOOTPRINT/README.md)) |
 
 ### Topic 1 highlight
 
@@ -210,6 +212,13 @@ If **Souvik** can learn it this way, you can too.
 - Re-rank RAG (FAISS): [`FAISS_RE_RANK_PROJECT/rag.py`](22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS/FAISS_RE_RANK_PROJECT/rag.py) — FAISS shortlist + cross-encoder
 - Re-rank RAG (hybrid lab): [`RE_RANK_PROJECT/main.py`](22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS/RE_RANK_PROJECT/main.py) — Chroma hybrid + cross-encoder  
 - Builds on: [`12_RAG_Retrieval_Augmented_Generation/`](12_RAG_Retrieval_Augmented_Generation/) · [`13_LANGCHAIN/10_embeddings_and_vector_store.md`](13_LANGCHAIN/10_embeddings_and_vector_store.md) · [`21_MEMORY_ENGINEERING/1_introduction_to_memory_engineering.md`](21_MEMORY_ENGINEERING/1_introduction_to_memory_engineering.md)
+
+### Topic 24 highlight
+
+- Chapter intro: [`24_SOMA_AI_CARBON_FOOTPRINT/README.md`](24_SOMA_AI_CARBON_FOOTPRINT/README.md)  
+- Notes: [`1_what_is_soma_ai_carbon_footprint.md`](24_SOMA_AI_CARBON_FOOTPRINT/1_what_is_soma_ai_carbon_footprint.md) — CO₂e, SAEF, one-line factor `F`, model class + region assumptions  
+- Builds on: [`3_LLMs_and_TOKENS/`](3_LLMs_and_TOKENS/) · lab: [`LLM_Model_Evaluation_carbon_footprint.md`](24_SOMA_AI_CARBON_FOOTPRINT/LLM_Model_Evaluation_Carbon_Footprint/LLM_Model_Evaluation_carbon_footprint.md) (flow + code reference)  
+- Official: [SOMA LLM token CO₂e formula](https://somaai.earth/ai-footprint/how-to/llm-token-co2e-formula) · dataset [Zenodo DOI](https://doi.org/10.5281/zenodo.20443585)
 
 ### Extra notes
 
