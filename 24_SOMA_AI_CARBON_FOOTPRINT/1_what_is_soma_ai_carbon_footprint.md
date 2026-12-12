@@ -14,8 +14,6 @@ Official walkthrough: [What is the formula to estimate CO₂e from LLM API token
 Methodology (full method): [SOMA AI methodology](https://somaai.earth/ai-footprint/methodology)  
 Calculator (optional): [app.somaai.earth](https://app.somaai.earth/)
 
-Source conversation (RAG + energy angle): [ChatGPT share](https://chatgpt.com/s/t_6b1cdf6e2468819181b01b36a7d7d339)
-
 ---
 
 ## Index
@@ -255,7 +253,7 @@ Design choices to document in the README when you add it:
 
 ## 11. RAG pipelines — what SOMA covers (and what it does not)
 
-This section folds in ideas from the [ChatGPT notes](https://chatgpt.com/s/t_6b1cdf6e2468819181b01b36a7d7d339) and ties to your **topic 22** RAG labs ([`22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS`](../22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS/)).
+This section ties SAEF scope to your **topic 22** RAG labs ([`22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS`](../22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS/)) and the **RAG + energy** experiment ideas in [§12](#12-energy-aware-rag--experiment-idea).
 
 A typical **FAISS + cross-encoder** RAG path looks like:
 

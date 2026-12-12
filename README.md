@@ -33,6 +33,7 @@ If you are new to AI and feel lost in big words, this journey is for you.
 - learn **memory engineering** — what AI should remember across sessions (not just this prompt)
 - go beyond basic RAG — **FAISS**, hybrid search, and **re-ranking** for stronger retrieval
 - estimate **LLM API carbon footprint** — tokens → **CO₂e** with **SAEF** (SOMA AI emission factors)
+- **AI Observability & LLMOps** — logs, metrics, traces; operating LLM apps beyond the demo
 
 These notes are written in plain language, with step-by-step explanations, so beginners can follow along without fear.  
 If **Souvik** can learn it this way, you can too.
@@ -67,6 +68,7 @@ If **Souvik** can learn it this way, you can too.
 | 21 | [`21_MEMORY_ENGINEERING`](21_MEMORY_ENGINEERING/) | Memory — intro · [`PROJECT_1`](21_MEMORY_ENGINEERING/PROJECT_1/1_semantic_memory_lab.md) · [`PROJECT_2`](21_MEMORY_ENGINEERING/PROJECT_2/2_mcp_agent_semantic_memory.md) · [`PROJECT_3`](21_MEMORY_ENGINEERING/PROJECT_3/3_memory_extraction_agent.md) |
 | 22 | [`22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS`](22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS/) | Advanced RAG — FAISS, hybrid search, re-rank (start [`README.md`](22_ADVANCED_RAG_HYBRID_SEARCH_RE-RANK_FAISS/README.md)) |
 | 24 | [`24_SOMA_AI_CARBON_FOOTPRINT`](24_SOMA_AI_CARBON_FOOTPRINT/) | SAEF — estimate CO₂e from LLM API tokens (start [`README.md`](24_SOMA_AI_CARBON_FOOTPRINT/README.md)) |
+| 25 | [`25_AI_Observability_and_LLMOps`](25_AI_Observability_and_LLMOps/) | Observability + LLMOps — start [`README.md`](25_AI_Observability_and_LLMOps/README.md) |
 
 ### Topic 1 highlight
 
@@ -219,6 +221,15 @@ If **Souvik** can learn it this way, you can too.
 - Notes: [`1_what_is_soma_ai_carbon_footprint.md`](24_SOMA_AI_CARBON_FOOTPRINT/1_what_is_soma_ai_carbon_footprint.md) — CO₂e, SAEF, one-line factor `F`, model class + region assumptions  
 - Builds on: [`3_LLMs_and_TOKENS/`](3_LLMs_and_TOKENS/) · lab: [`LLM_Model_Evaluation_carbon_footprint.md`](24_SOMA_AI_CARBON_FOOTPRINT/LLM_Model_Evaluation_Carbon_Footprint/LLM_Model_Evaluation_carbon_footprint.md) (flow + code reference)  
 - Official: [SOMA LLM token CO₂e formula](https://somaai.earth/ai-footprint/how-to/llm-token-co2e-formula) · dataset [Zenodo DOI](https://doi.org/10.5281/zenodo.20443585)
+
+### Topic 25 highlight
+
+- Chapter intro + **7-part roadmap**: [`25_AI_Observability_and_LLMOps/README.md`](25_AI_Observability_and_LLMOps/README.md)  
+- **25.1:** [`1_what_is_ai_observability_and_llmops.md`](25_AI_Observability_and_LLMOps/1_what_is_ai_observability_and_llmops.md) — AI observability fundamentals  
+- **25.2:** [`2_opentelemetry_fundamentals.md`](25_AI_Observability_and_LLMOps/2_opentelemetry_fundamentals.md) — OpenTelemetry theory (traces, spans, OTLP)  
+- **25.3:** [`3_langfuse_setup_with_podman.md`](25_AI_Observability_and_LLMOps/3_langfuse_setup_with_podman.md) — Langfuse for RAG + Podman self-host (single part-3 note)  
+- **25.4 app:** [`4_NAIVE_RAG_OBSERVABILITY_PROJECT/`](25_AI_Observability_and_LLMOps/4_NAIVE_RAG_OBSERVABILITY_PROJECT/) — topic-12 RAG copy; Langfuse instrumentation next  
+- Builds on: [`12_…/MULTI_DOCS_FULL_REAL_RAG_EXAMPLE/rag.py`](12_RAG_Retrieval_Augmented_Generation/MULTI_DOCS_FULL_REAL_RAG_EXAMPLE/rag.py) · [`24_…/LLM_Model_Evaluation_Carbon_Footprint/`](24_SOMA_AI_CARBON_FOOTPRINT/LLM_Model_Evaluation_Carbon_Footprint/) · RAGAS · MCP agent loop
 
 ### Extra notes
 
