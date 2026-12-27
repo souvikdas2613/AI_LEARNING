@@ -35,6 +35,7 @@ If you are new to AI and feel lost in big words, this journey is for you.
 - estimate **LLM API carbon footprint** — tokens → **CO₂e** with **SAEF** (SOMA AI emission factors)
 - **AI Observability & LLMOps** — logs, metrics, traces; operating LLM apps beyond the demo
 - **Multimodal AI & vision-language models** — images (and later docs, charts, video) with LLMs; start with **26.1** theory
+- **Multi-agent orchestration** — a manager runs specialist LLMs in a pipeline (research → code → review)
 
 These notes are written in plain language, with step-by-step explanations, so beginners can follow along without fear.  
 If **Souvik** can learn it this way, you can too.
@@ -71,6 +72,7 @@ If **Souvik** can learn it this way, you can too.
 | 24 | [`24_SOMA_AI_CARBON_FOOTPRINT`](24_SOMA_AI_CARBON_FOOTPRINT/) | SAEF — estimate CO₂e from LLM API tokens (start [`README.md`](24_SOMA_AI_CARBON_FOOTPRINT/README.md)) |
 | 25 | [`25_AI_Observability_and_LLMOps`](25_AI_Observability_and_LLMOps/) | Observability + LLMOps — start [`README.md`](25_AI_Observability_and_LLMOps/README.md) |
 | 26 | [`26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/) | Multimodal / vision-language — **26.1** [`theory.md`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/01_MULTIMODAL_AI_FUNDAMENTALS/theory.md) · **26.2** [`theory.md`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/02_COMPUTER_VISION_FUNDAMENTALS/theory.md) |
+| 27 | [`27_MULTI-AGENT_SYSTEM_ORCHESTRATION`](27_MULTI-AGENT_SYSTEM_ORCHESTRATION/) | Multi-agent pipeline — manager + research / coding / reviewer (start [`README.md`](27_MULTI-AGENT_SYSTEM_ORCHESTRATION/README.md)) |
 
 ### Topic 1 highlight
 
@@ -241,6 +243,13 @@ If **Souvik** can learn it this way, you can too.
 - Later parts: [`Coming_UP_Next.txt`](Coming_UP_Next.txt)  
 - Builds on: [`3_LLMs_and_TOKENS/what_is_an_llm.md`](3_LLMs_and_TOKENS/what_is_an_llm.md) — you already use text LLMs; this chapter adds non-text inputs
 
+### Topic 27 highlight
+
+- Chapter intro: [`27_MULTI-AGENT_SYSTEM_ORCHESTRATION/README.md`](27_MULTI-AGENT_SYSTEM_ORCHESTRATION/README.md)  
+- Lab **PROJECT_1**: [`project_1.md`](27_MULTI-AGENT_SYSTEM_ORCHESTRATION/PROJECT_1/project_1.md) — manager calls research → coding → review  
+- Entry: [`main.py`](27_MULTI-AGENT_SYSTEM_ORCHESTRATION/PROJECT_1/main.py) (`python main.py`)  
+- Builds on: [`18_AI_AGENTS_INTRO/`](18_AI_AGENTS_INTRO/) · [`6_AGENTS_AND_TOOLS/agents_and_tools.md`](6_AGENTS_AND_TOOLS/agents_and_tools.md)
+
 ### Extra notes
 
 - [`OpenAI_API_vs_ChatGPT_subscription.md`](OpenAI_API_vs_ChatGPT_subscription.md) — API billing vs ChatGPT plans  
@@ -257,4 +266,4 @@ cd /home/soudas/PERSONAL/AI_LEARNING/AI_LEARNING
 
 Keep secrets in `.env` at this repo root (`OPENAI_API_KEY=<your_openai_api_key_here>`). It is gitignored.
 
-Topic **18** also reads `OPENAI_MODEL` (e.g. `gpt-4.1-nano`) from `.env` for the planner + answer calls.
+Topics **18** and **27** also read `OPENAI_MODEL` (e.g. `gpt-4.1-nano`) from `.env` for chat completions.
