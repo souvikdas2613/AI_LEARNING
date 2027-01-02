@@ -36,6 +36,8 @@ If you are new to AI and feel lost in big words, this journey is for you.
 - **AI Observability & LLMOps** — logs, metrics, traces; operating LLM apps beyond the demo
 - **Multimodal AI & vision-language models** — images (and later docs, charts, video) with LLMs; start with **26.1** theory
 - **Multi-agent orchestration** — a manager runs specialist LLMs in a pipeline (research → code → review)
+- **LangGraph** — stateful graphs for controlled agent workflows (state, nodes, edges, compile, invoke)
+- **LangSmith** — trace, debug, and evaluate LangChain/LangGraph (and other) LLM apps
 
 These notes are written in plain language, with step-by-step explanations, so beginners can follow along without fear.  
 If **Souvik** can learn it this way, you can too.
@@ -73,6 +75,8 @@ If **Souvik** can learn it this way, you can too.
 | 25 | [`25_AI_Observability_and_LLMOps`](25_AI_Observability_and_LLMOps/) | Observability + LLMOps — start [`README.md`](25_AI_Observability_and_LLMOps/README.md) |
 | 26 | [`26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/) | Multimodal / vision-language — **26.1** [`theory.md`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/01_MULTIMODAL_AI_FUNDAMENTALS/theory.md) · **26.2** [`theory.md`](26_MULTIMODAL_AI_VISION_LANGUAGE_MODELS/02_COMPUTER_VISION_FUNDAMENTALS/theory.md) |
 | 27 | [`27_MULTI-AGENT_SYSTEM_ORCHESTRATION`](27_MULTI-AGENT_SYSTEM_ORCHESTRATION/) | Multi-agent pipeline — manager + research / coding / reviewer (start [`README.md`](27_MULTI-AGENT_SYSTEM_ORCHESTRATION/README.md)) |
+| 28 | [`28_LANGGRAPH`](28_LANGGRAPH/) | LangGraph — intro + building blocks: state, nodes, edges, `StateGraph` (start [`1_introduction_and_building_blocks_of_langgraph.md`](28_LANGGRAPH/1_introduction_and_building_blocks_of_langgraph.md)) |
+| 29 | [`29_LANGSMITH`](29_LANGSMITH/) | LangSmith — observability & eval for LC/LG apps (start [`README.md`](29_LANGSMITH/README.md)) |
 
 ### Topic 1 highlight
 
@@ -249,6 +253,23 @@ If **Souvik** can learn it this way, you can too.
 - Lab **PROJECT_1**: [`project_1.md`](27_MULTI-AGENT_SYSTEM_ORCHESTRATION/PROJECT_1/project_1.md) — manager calls research → coding → review  
 - Entry: [`main.py`](27_MULTI-AGENT_SYSTEM_ORCHESTRATION/PROJECT_1/main.py) (`python main.py`)  
 - Builds on: [`18_AI_AGENTS_INTRO/`](18_AI_AGENTS_INTRO/) · [`6_AGENTS_AND_TOOLS/agents_and_tools.md`](6_AGENTS_AND_TOOLS/agents_and_tools.md)
+
+### Topic 28 highlight
+
+- Chapter intro: [`1_introduction_and_building_blocks_of_langgraph.md`](28_LANGGRAPH/1_introduction_and_building_blocks_of_langgraph.md) — why control flow, framework / Studio / Platform, nodes · edges · state · `compile()`  
+- Lab **PROJECT_1**: [`test_langgraph_graph.md`](28_LANGGRAPH/PROJECT_1_TEST_LANGGRAPH/test_langgraph_graph.md) — one-node graph + `add_messages` + Gradio (`python TEST_LANGGRAPH_GRAPH.py`)  
+- Lab **PROJECT_2**: [`gradio_gpt_chat_langgraph.md`](28_LANGGRAPH/PROJECT_2_TEST_LANGGRAPH/gradio_gpt_chat_langgraph.md) — same graph; `ChatOpenAI` in node (`python GRADIO_GPT_CHAT_LANGGRAPH.py`)  
+- Related (LangChain track): [`13_LANGCHAIN/4_langchain_vs_langgraph.md`](13_LANGCHAIN/4_langchain_vs_langgraph.md)  
+- Builds on: [`13_LANGCHAIN/`](13_LANGCHAIN/) · [`18_AI_AGENTS_INTRO/`](18_AI_AGENTS_INTRO/) · [`20_MCP_AGENT_LOOP/`](20_MCP_AGENT_LOOP/) · [`27_MULTI-AGENT_SYSTEM_ORCHESTRATION/`](27_MULTI-AGENT_SYSTEM_ORCHESTRATION/)
+
+### Topic 29 highlight
+
+- Chapter index: [`29_LANGSMITH/README.md`](29_LANGSMITH/README.md)  
+- **29.1:** [`1_introduction_to_langsmith.md`](29_LANGSMITH/1_introduction_to_langsmith.md) — what LangSmith is, tracing, RAG eval metrics, vs Langfuse/OTel  
+- **29.2:** [`2_langchain_langgraph_and_langsmith_together.md`](29_LANGSMITH/2_langchain_langgraph_and_langsmith_together.md) — §70 trio: build / orchestrate / observe  
+- **29.3:** [`3_why_the_langsmith_platform_and_when_to_use_it.md`](29_LANGSMITH/3_why_the_langsmith_platform_and_when_to_use_it.md) — [langsmith.com](https://langsmith.com), agentic RAG traces, when you need it  
+- Script (WIP): [`LANGCHAIN_LANGGRAPH_LANGSMITH.py`](29_LANGSMITH/LANGCHAIN_LANGGRAPH_LANGSMITH.py)  
+- Builds on: [`25_AI_Observability_and_LLMOps/`](25_AI_Observability_and_LLMOps/) · [`28_LANGGRAPH/`](28_LANGGRAPH/) · [`13_LANGCHAIN/`](13_LANGCHAIN/)
 
 ### Extra notes
 
